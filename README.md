@@ -1,5 +1,7 @@
 # OncoMorphe: Lesion Tracker
 
+Para conocer el proyecto de tesis, los métodos, la bibliografía y la guía para contribuir, abre el [Vault de la Maestría](vault/README.md).
+
 Aplicación local para explorar tomografías de carcinoma hepatocelular antes y después de TACE, revisar las segmentaciones publicadas y medir su volumen en la geometría original.
 
 La interfaz está en inglés. Incluye dos visores, selección de serie y adquisición, ventana y nivel, zoom, navegación por cortes y exportación de reportes. La máscara PRE permite ajustar contorno y transparencia, corregir una copia con pincel y generar un refinamiento automático local del borde conservando el original. **Follow-up mask** genera una candidata POST con registro rígido global, refinamiento centrado en `Liver ∪ Mass` PRE y segmentación de los píxeles POST en un contexto físico local. También conserva el método asistido con región, semilla y límites HU. Las candidatas y el registro requieren revisión; las referencias POST expertas y la comparación longitudinal siguen pendientes. El volumen de un candidato no determina viabilidad ni respuesta al tratamiento.
