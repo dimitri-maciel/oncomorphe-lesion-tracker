@@ -39,3 +39,4 @@ test-results/
 *.rar
 *.pem
 *.key
+*.onnx

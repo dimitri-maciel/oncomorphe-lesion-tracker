@@ -2,21 +2,21 @@
 
 [Inicio](README.md) · [Guía del colaborador](colaborar.md)
 
-Las rutas de esta nota se interpretan desde la raíz del repositorio o del espacio de trabajo. Los enlaces a GitHub apuntan a documentos que están en el repositorio público. Las rutas de mastografía permiten ubicar los archivos en la copia de desarrollo. Abrir `vault/` en Obsidian conserva la navegación entre notas.
+Las rutas de esta nota se interpretan desde la raíz del repositorio o del espacio de trabajo. Las rutas de la tabla de implementación enlazan el código publicado cuando está disponible e indican los componentes que siguen en desarrollo. Abrir `vault/` en Obsidian conserva la navegación entre notas.
 
 ## Implementación
 
 | Parte | Ruta en el código | Responsabilidad |
 |---|---|---|
-| Puesta en marcha | `hcc-tace-lab/compose.yaml` | Servicios, puerto y montaje de datos |
-| Catálogo y acceso | `hcc-tace-lab/hcclab/mammography/{datasets,catalog,references}.py` | Ingesta local, procedencia y referencia de detección |
+| Puesta en marcha | [compose.yaml](../hcc-tace-lab/compose.yaml) | Servicios, puerto y montaje de datos |
+| Catálogo y acceso | [datasets.py](../hcc-tace-lab/hcclab/mammography/datasets.py), [catalog.py](../hcc-tace-lab/hcclab/mammography/catalog.py), [references.py](../hcc-tace-lab/hcclab/mammography/references.py) | Ingesta local, procedencia y referencia de detección |
 | Imagen | `hcc-tace-lab/hcclab/mammography/{pixels,neural_input}.py` | Lectura DICOM, escala de grises y coordenadas de inferencia |
 | Detección | `hcc-tace-lab/hcclab/mammography/{analysis,neural_model,neural_inference,digital_eye,cc_refinement,quality_tree}.py` | Contraste, CNN, inferencia ONNX y ordenamiento de propuestas |
 | Seguimiento | `hcc-tace-lab/hcclab/mammography/analysis.py` y `hcc-tace-lab/experiments/mammography/longitudinal_*.py` | Evaluación de referencia, inferencia, abstención y cambio proyectado |
-| API y navegador | `hcc-tace-lab/hcclab/mammography/server.py`, `hcc-tace-lab/web/mammography/` | Endpoints, paneles, controles y exportación |
-| Evaluación | `hcc-tace-lab/hcclab/mammography/benchmark.py`, `hcc-tace-lab/experiments/mammography/scoring.py` | IoU, coincidencias uno a uno, FROC e incertidumbre |
-| Investigación | `hcc-tace-lab/experiments/mammography/` | Scripts de cohortes, entrenamiento, transferencia, filtros, omisiones y evaluación externa |
-| Entornos | `hcc-tace-lab/requirements-mammography*.txt` | Dependencias del visor, entrenamiento y transferencia |
+| API y navegador | [Servidor](../hcc-tace-lab/hcclab/mammography/server.py), [interfaz](../hcc-tace-lab/web/mammography/), [cargador compartido](../hcc-tace-lab/web/frame-loader.js) | Endpoints, paneles, controles y exportación |
+| Evaluación | [benchmark.py](../hcc-tace-lab/hcclab/mammography/benchmark.py), `hcc-tace-lab/experiments/mammography/scoring.py` en desarrollo | IoU, coincidencias uno a uno, FROC e incertidumbre |
+| Investigación | `hcc-tace-lab/experiments/mammography/` en la copia de desarrollo | Scripts de cohortes, entrenamiento, transferencia, filtros, omisiones y evaluación externa |
+| Entornos | [Dependencias del visor](../hcc-tace-lab/requirements-mammography.txt) y requisitos de entrenamiento y transferencia en desarrollo | Entornos separados |
 | HCC-TACE | `hcc-tace-lab/hcclab/`, `hcc-tace-lab/web/`, `hcc-tace-lab/experiments/` | CT, registro, segmentación, máscara y evaluación. [README público](https://github.com/dimitri-maciel/oncomorphe-lesion-tracker/blob/main/hcc-tace-lab/README.md) |
 | Primeros prototipos de TC | `tesis_prototipo/`, `tesis_ui/` | Volumetría NIfTI y demostración con geometría sintética |
 
@@ -39,7 +39,7 @@ Los nombres entre llaves representan archivos separados. Las rutas con asterisco
 
 Las rutas bajo `tmp/` y `output/` dependen del espacio de trabajo de la Maestría. Los informes experimentales detallados pueden remitir a manifiestos congelados, pesos o predicciones que se administran aparte. Los [resultados](resultados.md) y [criterios de identidad](seguimiento.md) del vault recogen los agregados y los supuestos para que la lectura pueda empezar sin esas carpetas.
 
-## Catálogo de informes de mastografía
+## Catálogo de informes de mastografía en desarrollo
 
 | Informe | Ruta en desarrollo |
 |---|---|

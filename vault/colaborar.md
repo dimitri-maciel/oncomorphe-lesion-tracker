@@ -9,9 +9,9 @@ git clone https://github.com/dimitri-maciel/oncomorphe-lesion-tracker.git
 cd oncomorphe-lesion-tracker
 ```
 
-La rama pública `main` abre con el antecedente hepático. Sigue el [README público](https://github.com/dimitri-maciel/oncomorphe-lesion-tracker/blob/main/README.md) para correr esa versión. El servicio `mammography`, los detectores y los experimentos de mastografía requieren el código y los artefactos documentados en la copia local de investigación. Confirma que la rama que recibas contiene el servicio antes de seguir estos pasos.
+El [README del repositorio](../README.md) enlaza los dos servicios. La aplicación se ejecuta en tu equipo con Docker Compose.
 
-## Abrir mastografía en una rama que incluya el servicio
+## Abrir mastografía
 
 Desde `hcc-tace-lab/`, con Docker Compose y Python 3:
 
@@ -21,16 +21,30 @@ python3 -m hcclab.mammography.datasets --source cyprus
 docker compose up -d --build --wait mammography
 ```
 
-En [localhost:8771](http://127.0.0.1:8771/), selecciona **Cohort**, **Case** y **View**. **Analyze view** ejecuta el método elegido. **Published annotations** muestra la referencia espacial compatible. **Export findings** guarda un JSON local. Para Mammo-MX usa `--source mexico` con el mismo módulo y reinicia el servicio si el catálogo ya estaba cargado. El servicio de tomografía `app` se abre en el puerto 8770.
+El importador obtiene el piloto público de Chipre desde Zenodo. Si ya tienes el archivo oficial, usa `--source cyprus --archive /ruta/al/archivo.zip`. Para Mammo-MX, usa `--source mexico`. El catálogo se lee al iniciar el servicio. Si agregas datos después, aplica `docker compose restart mammography`. El directorio se monta en modo de solo lectura. Puedes indicar otro directorio con `MAMMO_DATA_DIR` antes de iniciar Compose. Si el catálogo está vacío, el visor abre y espera datos.
 
-Para activar detectores neuronales se preparan artefactos compatibles verificados y montados como datos en la rama correspondiente. Los informes de integración de Digital Eye, CNN local y búsqueda sostenida que aparecen en el [mapa de fuentes](mapa-de-fuentes.md) especifican su manifiesto, transformación de imagen y configuración. Para pruebas de aplicación no se necesitan datos restringidos.
+En [localhost:8771](http://127.0.0.1:8771/), selecciona **Cohort**, **Case** y **View** para ver el examen actual y el previo cuando exista. **Analyze view** ejecuta el detector elegido. **Published annotations** muestra las anotaciones compatibles. También puedes activar las cajas candidatas, ampliar las imágenes, volver al encuadre inicial y guardar un informe local con **Export findings**. El servicio de tomografía `app` se abre en el puerto 8770. [Colecciones y procedencia](datos.md).
+
+### Detectores
+
+El contraste clásico viene listo para usar. Las siguientes opciones aparecen cuando el servidor encuentra los archivos compatibles en `data/mammography/models/` o en la subcarpeta `models/` del directorio definido por `MAMMO_DATA_DIR`.
+
+| Opción | Archivos requeridos |
+|---|---|
+| CNN local | `mass-center-cnn-v1.onnx` y `mass-center-cnn-v1.json` |
+| Digital Eye | `digital-eye-yolo11s-v2.onnx` y `digital-eye-yolo11s-v2.json` |
+| Digital Eye + verificador CC | Los archivos de Digital Eye más `digital-eye-cc-refinement-v1.forest.json` y `digital-eye-cc-refinement-v1.json` |
+
+Los pesos, los manifiestos de los modelos y el entrenamiento son parte de los insumos de investigación. Usa copias autorizadas que correspondan a la configuración y huellas documentadas. [Métodos](algoritmos-mastografia.md) · [Artefactos y huellas](reproduccion.md).
+
+### Verificar
 
 ```sh
 docker compose exec -T mammography python -m unittest discover -s tests -v
 docker compose exec -T mammography python -m hcclab.mammography.benchmark
 ```
 
-El comando `benchmark` evalúa el catálogo disponible. Repetir las tablas de investigación requiere los manifiestos, bancos de propuestas, artefactos congelados y configuración de cada informe. Si falta un insumo, anota su nombre y versión en el reporte de reproducción.
+El comando `benchmark` evalúa los datos de Chipre disponibles. Para reproducir las tablas de investigación se necesitan también los manifiestos de partición, las propuestas, los artefactos congelados y la configuración de cada informe.
 
 ## Qué incluir en una propuesta
 

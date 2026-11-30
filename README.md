@@ -2,11 +2,28 @@
 
 Para conocer el proyecto de tesis, los métodos, la bibliografía y la guía para contribuir, abre el [Vault de la Maestría](vault/README.md).
 
+## Visor de mastografía
+
+OncoMorphe compara una mastografía actual con la previa de la misma mama y proyección. El visor muestra candidatos de masa, anotaciones publicadas disponibles y posibles correspondencias entre fechas.
+
+Requisitos: Docker con Compose y Python 3. Desde la raíz del repositorio:
+
+```sh
+cd hcc-tace-lab
+mkdir -p data/mammography
+python3 -m hcclab.mammography.datasets --source cyprus
+docker compose up -d --build --wait mammography
+```
+
+Abre [el visor de mastografía en tu equipo](http://127.0.0.1:8771/). Selecciona **Cohort**, **Case** y **View**, y pulsa **Analyze view**. El detector de contraste clásico está disponible sin pesos adicionales. [Guía de instalación, controles y detectores](vault/colaborar.md#abrir-mastografía).
+
+## Antecedente HCC-TACE
+
 Aplicación local para explorar tomografías de carcinoma hepatocelular antes y después de TACE, revisar las segmentaciones publicadas y medir su volumen en la geometría original.
 
 La interfaz está en inglés. Incluye dos visores, selección de serie y adquisición, ventana y nivel, zoom, navegación por cortes y exportación de reportes. La máscara PRE permite ajustar contorno y transparencia, corregir una copia con pincel y generar un refinamiento automático local del borde conservando el original. **Follow-up mask** genera una candidata POST con registro rígido global, refinamiento centrado en `Liver ∪ Mass` PRE y segmentación de los píxeles POST en un contexto físico local. También conserva el método asistido con región, semilla y límites HU. Las candidatas y el registro requieren revisión; las referencias POST expertas y la comparación longitudinal siguen pendientes. El volumen de un candidato no determina viabilidad ni respuesta al tratamiento.
 
-## Iniciar
+### Iniciar el visor hepático
 
 Requisitos: Docker con Compose y conexión a internet para descargar el caso público desde TCIA.
 
@@ -24,7 +41,7 @@ docker compose up --build -d app
 
 Abre [OncoMorphe: Lesion Tracker](http://127.0.0.1:8770/?case=HCC_002). La aplicación se sirve únicamente en el equipo local y lee los datos sin modificarlos.
 
-## Documentación
+### Documentación hepática
 
 La generación POST usa Efficient MedSAM2 tiny en CPU. Los pesos se descargan a `data/models`, se verifican con SHA-256 y permanecen fuera de Git y de la imagen de aplicación. En el piloto HCC_002, la inferencia completa tarda aproximadamente 50 segundos. En **Follow-up mask**, pulsa **Generate automatically** y revisa después el resultado **Unreviewed**. El código upstream tiene licencia Apache-2.0; los pesos publicados especifican uso de investigación/educación y CC-BY-SA-4.0. Véanse las [fuentes y límites del modelo](hcc-tace-lab/docs/automatic-post-segmentation.md).
 

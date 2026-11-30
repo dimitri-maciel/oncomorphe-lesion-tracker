@@ -1,0 +1,8 @@
+numpy==2.5.4
+pydicom==3.0.2
+Pillow==13.0.0
+scipy==1.18.1
+pylibjpeg==2.1.0
+pylibjpeg-libjpeg==2.3.0
+onnxruntime==1.23.2
+opencv-python-headless==4.13.0.92
