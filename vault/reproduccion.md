@@ -17,9 +17,9 @@ Los resultados requieren saber qué parte se replica. Levantar el visor y ejecut
 | Selección híbrida | Bloqueo de selección SHA-256 `d44243f212e5d1298cf40a4bba58864b1c31584bf567106ce32af1ecd8e5102a` |
 | Métrica | Coincidencia uno a uno a IoU ≥ 0,50 según la política histórica. Remuestreo pareado por paciente con 2 000 réplicas y semilla 721407 |
 
-El servidor comprueba los manifiestos y huellas antes de ofrecer los detectores experimentales. El exportador de Digital Eye compara cajas, puntuaciones y decisiones de umbral con la inferencia PyTorch. Los archivos de pesos se montan en `hcc-tace-lab/data/mammography/models/`.
+El servidor comprueba los manifiestos y huellas antes de ofrecer los detectores experimentales. El exportador de Digital Eye compara cajas, puntuaciones y decisiones de umbral con la inferencia PyTorch. Los archivos de pesos se montan en `hcc-tace-lab/data/mammography/models/`. Consulta los nombres de archivo en la [guía del colaborador](colaborar.md#detectores).
 
-En una rama que contenga la implementación, el módulo `experiments.mammography.export_digital_eye` exporta el modelo inicial con sus parámetros y el módulo `experiments.mammography.export_cc_verifier` prepara el verificador CC. Consulta el informe `mammography-viewer-digital-eye.md` para el comando y la estructura de sus manifiestos. La repetición del híbrido usa `experiments.mammography.cyprus_rescue_hybrid` con propuestas y reglas congeladas, descritas en `mammography-omission-recovery.md`. El [mapa de informes](mapa-de-fuentes.md) ubica ambos.
+Los exportadores de investigación están en la copia de desarrollo. El módulo `experiments.mammography.export_digital_eye` exporta el modelo inicial con sus parámetros y el módulo `experiments.mammography.export_cc_verifier` prepara el verificador CC. Consulta el informe `mammography-viewer-digital-eye.md` para el comando y la estructura de sus manifiestos. La repetición del híbrido usa `experiments.mammography.cyprus_rescue_hybrid` con propuestas y reglas congeladas, descritas en `mammography-omission-recovery.md`. El [mapa de informes](mapa-de-fuentes.md) ubica ambos.
 
 ## Herramientas del proyecto
 
@@ -35,7 +35,7 @@ En una rama que contenga la implementación, el módulo `experiments.mammography
 | 3D Slicer | Revisión y anotación de TC del antecedente hepático |
 | Git, GitHub y Obsidian | Historial, revisión de cambios y navegación del conocimiento del proyecto |
 
-Las dependencias de ejecución, entrenamiento y transferencia se fijan por separado en los archivos `requirements-mammography*.txt`. Usar los de la versión de código que se está ejecutando.
+Las dependencias publicadas del visor están en [requirements-mammography.txt](../hcc-tace-lab/requirements-mammography.txt). Los requisitos de entrenamiento y transferencia se fijan por separado en la copia de desarrollo.
 
 ## Trabajo siguiente por pregunta
 

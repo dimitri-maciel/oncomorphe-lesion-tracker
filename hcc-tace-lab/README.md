@@ -1,5 +1,7 @@
 # Ejecutar OncoMorphe: Lesion Tracker
 
+Esta página documenta el visor hepático. Para iniciar el de mastografía, consulta la [guía del vault](../vault/colaborar.md#abrir-mastografía).
+
 Ejecuta estos comandos desde esta carpeta. Se necesita Docker Desktop y espacio disponible para la colección de 28.57 GB más la extracción temporal. Docker publica el visor en `127.0.0.1:8770` y el contenedor de descarga solo escribe en `data/`.
 
 ```sh

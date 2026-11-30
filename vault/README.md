@@ -2,7 +2,7 @@
 
 OncoMorphe es el prototipo de investigación de la tesis de Dimitri Maciel en la Universidad Autónoma de Guadalajara. La línea vigente localiza masas en mastografía digital 2D y busca su posible correspondencia en un estudio previo. El trabajo anterior de tomografía hepática comparte infraestructura y tiene sus propios datos, código y criterios de evaluación.
 
-**Para empezar en Obsidian**, elige **Abrir carpeta como bóveda** y selecciona `vault/`. Abre esta nota. Los enlaces entre notas también se pueden abrir directamente en GitHub cuando se incorpore la carpeta. El repositorio oficial es [dimitri-maciel/oncomorphe-lesion-tracker](https://github.com/dimitri-maciel/oncomorphe-lesion-tracker).
+**Para empezar en Obsidian**, elige **Abrir carpeta como bóveda** y selecciona `vault/`. Abre esta nota. Los enlaces entre notas también se pueden abrir directamente en GitHub. El repositorio oficial es [dimitri-maciel/oncomorphe-lesion-tracker](https://github.com/dimitri-maciel/oncomorphe-lesion-tracker).
 
 | Si vienes a… | Empieza aquí |
 |---|---|
@@ -14,4 +14,4 @@ OncoMorphe es el prototipo de investigación de la tesis de Dimitri Maciel en la
 | Encontrar todos los artículos por tema o según su lugar en una revisión | [Bibliografía y búsquedas](bibliografia/README.md) |
 | Retomar la línea de TC hepática, el póster o la validación PRE/POST | [Antecedente HCC-TACE](hcc-tace.md) |
 
-**Estado del repositorio, 30 de noviembre de 2026.** La rama pública `main` presenta el antecedente HCC-TACE. El visor de mastografía, sus experimentos y su documentación más reciente están en el espacio de trabajo local. Las notas especifican qué se puede ejecutar en cada copia. Los catálogos bibliográficos usan títulos, fichas y enlaces a los proveedores. Las imágenes clínicas, los pesos y los manifiestos individuales se preparan aparte según su procedencia y condiciones de acceso.
+El repositorio incluye los dos visores. Mastografía se ejecuta con `mammography` en el puerto **8771** y HCC-TACE con `app` en el **8770**. Los catálogos bibliográficos enlazan a las publicaciones. Las imágenes, los pesos experimentales y los manifiestos por paciente se preparan localmente según su procedencia y condiciones de acceso. Los experimentos de entrenamiento y sus insumos de investigación se mantienen en el espacio de desarrollo. [Arranque y uso de mastografía](colaborar.md#abrir-mastografía).

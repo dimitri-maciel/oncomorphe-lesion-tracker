@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131a">
+  <title>OncoMorphe | Mammography</title>
+  <link rel="stylesheet" href="/mammography.css">
+</head>
+<body>
+  <a class="skip" href="#workspace">Skip to images</a>
+  <header class="masthead">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"></span><span>OncoMorphe</span></a>
+    <span class="section-name">Mammography</span>
+    <span class="environment">Research workspace</span>
+  </header>
+  <main id="workspace">
+    <div class="workspace-heading">
+      <div><h1>Mammography review</h1><a id="citation" class="source-link" target="_blank" rel="noreferrer" hidden></a></div>
+      <div class="filters">
+        <div class="filter"><label for="cohort">Cohort</label><select id="cohort" disabled></select></div>
+        <div class="filter"><label for="case">Case</label><select id="case" disabled></select></div>
+        <div class="filter"><label for="view">View</label><select id="view" disabled></select></div>
+      </div>
+    </div>
+    <p id="message" role="status" aria-live="polite" hidden></p>
+    <div class="review-layout">
+      <section class="imaging" aria-label="Mammogram comparison">
+        <div class="toolbar">
+          <label class="check"><input type="checkbox" id="overlay" checked> Candidate overlays</label>
+          <label class="check"><input type="checkbox" id="reference" disabled> Published annotations</label>
+          <div class="view-tools" aria-label="Magnification controls">
+            <button type="button" id="zoom-out" aria-label="Zoom out" disabled>−</button>
+            <output id="zoom-output" aria-label="Zoom level">Fit</output>
+            <button type="button" id="zoom-in" aria-label="Zoom in" disabled>+</button>
+            <button type="button" id="fit" disabled>Full image</button>
+            <button type="button" id="reset" disabled>Reset zoom</button>
+          </div>
+        </div>
+        <div class="viewers">
+          <article class="viewer" data-stage="prior">
+            <header><h2>Prior exam</h2><span class="view-id"></span></header>
+            <div class="viewport" tabindex="0" aria-label="Prior mammogram. Drag to pan after zooming.">
+              <div class="frame" hidden><img draggable="false" alt="Prior mammogram"><div class="marks" aria-hidden="true"></div></div>
+              <p class="placeholder">Select a case to open images.</p>
+            </div>
+            <footer><span class="image-details"></span><span class="ref-details"></span></footer>
+          </article>
+          <article class="viewer current" data-stage="current">
+            <header><h2>Current exam</h2><span class="view-id"></span></header>
+            <div class="viewport" tabindex="0" aria-label="Current mammogram. Drag to pan after zooming.">
+              <div class="frame" hidden><img draggable="false" alt="Current mammogram"><div class="marks" aria-hidden="true"></div></div>
+              <p class="placeholder">Select a case to open images.</p>
+            </div>
+            <footer><span class="image-details"></span><span class="ref-details"></span></footer>
+          </article>
+        </div>
+      </section>
+      <aside class="analysis-panel" aria-labelledby="review-title">
+        <div class="analysis-top">
+          <h2 id="review-title">Findings</h2>
+          <p id="detector-scope">Review experimental mass candidates and possible matches on the prior exam.</p>
+          <div id="detector-control" class="detector-control" hidden>
+            <label for="detector">Detector</label>
+            <select id="detector" disabled></select>
+          </div>
+          <button id="analyze" class="action" disabled>Analyze view</button>
+        </div>
+        <section class="results" aria-live="polite" aria-atomic="false">
+          <h3 id="comparison-status">Awaiting analysis</h3>
+          <p id="comparison-text">Open a mammogram to begin.</p>
+          <div id="findings"></div>
+          <button id="export" class="export" type="button" hidden>Export findings</button>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <script type="module" src="/mammography.js"></script>
+</body>
+</html>

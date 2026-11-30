@@ -75,7 +75,11 @@ export class FrameLoader {
           let blob = this.cached(job.url);
           if (!blob) {
             const response = await fetch(job.url);
-            if (!response.ok) throw new Error('Image request failed.');
+            if (!response.ok) {
+              const error = new Error('Image request failed.');
+              error.status = response.status;
+              throw error;
+            }
             const payload = await response.blob();
             if (job.generation !== this.generation) { job.resolve(null); continue; }
             blob = URL.createObjectURL(payload);

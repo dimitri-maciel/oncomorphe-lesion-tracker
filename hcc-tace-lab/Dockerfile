@@ -53,3 +53,17 @@ ENV PYTHONPATH=/opt/medsam:/app TORCH_FORCE_WEIGHTS_ONLY_LOAD=1
 RUN python -c "from experiments.medsam_slice_refine import _verify_source; print(_verify_source())" \
     && pip freeze --all > /usr/local/share/axivol-medsam-freeze.txt
 USER lab
+
+# Digital mammography keeps the CT model stack outside its image.
+FROM base AS mammography
+COPY requirements-mammography.txt .
+RUN pip install --no-cache-dir -r requirements-mammography.txt
+COPY hcclab/__init__.py ./hcclab/
+COPY hcclab/mammography ./hcclab/mammography
+COPY web/mammography ./web/mammography
+COPY web/frame-loader.js ./web/
+COPY tests/mammography ./tests
+RUN useradd --system --uid 10001 --no-create-home lab
+USER lab
+EXPOSE 8000
+CMD ["python", "-m", "hcclab.mammography.server", "--host", "0.0.0.0"]

@@ -30,3 +30,4 @@ tmp/
 *.mhd
 *.pem
 *.key
+*.onnx
