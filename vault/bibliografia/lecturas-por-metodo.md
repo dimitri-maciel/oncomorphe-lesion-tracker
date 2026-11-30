@@ -1,0 +1,21 @@
+# Lecturas por pregunta y método
+
+[Bibliografía](README.md) · [Algoritmos de OncoMorphe](../algoritmos-mastografia.md)
+
+| Pregunta | Trabajo afín | Qué aporta al proyecto |
+|---|---|---|
+| Localizar masas con un modelo publicado | Terzi et al., Digital Eye | Origen del YOLO11s usado en el visor y punto de partida para transferencia. Conservar pesos, preprocesamiento y cohorte al reproducir. [Artículo](https://doi.org/10.1007/s11760-024-03737-6) · [Versión de pesos](https://github.com/cbddobvyz/digitaleye-mammography/releases/tag/shared-models.v2) |
+| Localizar mediante centros | Zhou et al., Objects as Points | Familia de detectores que motiva centros y tamaños de cajas. La CNN local es una implementación propia. [Artículo](https://arxiv.org/abs/1904.07850) |
+| Aumentar cobertura de propuestas pequeñas | Akyon et al., SAHI | Marco para inferencia por recortes. Comparar cobertura del banco y marcas emitidas por separado. [Artículo](https://arxiv.org/abs/2202.06934) |
+| Refinar cajas por etapas | Cai y Vasconcelos, Cascade R-CNN | Antecedente de refinamiento en cascada. Comparar IoU a varios umbrales y vigilar cajas previamente acertadas. [Artículo](https://arxiv.org/abs/1712.00726) |
+| Usar CC y MLO en conjunto | Liu et al., correspondencia entre vistas | Fundamenta probar evidencia ipsilateral entre proyecciones. La geometría proyectada es distinta y se requiere referencia de identidad para validar. [Artículo](https://arxiv.org/abs/2105.10160) |
+| Registrar y comparar mastografías seriadas | Snoeren y Karssemeijer, registro geométrico y de grises. Loizidou et al., sustracción temporal | Antecedentes para alineación y sustracción. Una comparación temporal exige comprobar adquisición y geometría. [Registro](https://doi.org/10.1016/j.media.2006.11.003) · [Sustracción](https://doi.org/10.1109/OJEMB.2025.3624977) |
+| Buscar la misma masa en el estudio anterior | Liu et al., MammoTracker | Compara búsqueda global, búsqueda local y similitud con anotaciones curadas sobre EMBED. [Artículo](https://papers.miccai.org/miccai-2025/paper/4723_paper.pdf) · [Diccionario y anotaciones](https://gitlab.oit.duke.edu/railabs/LoGroup/mammotracker) |
+| Incorporar previos con redes siamesas | Bai et al. y Kooi y Karssemeijer | Antecedentes de fusión y de diferencias simétricas o temporales. Su tarea y unidad de evaluación deben concordar antes de comparar cifras. [Bai, Kooi y literatura relacionada en las referencias numeradas](referencias-mastografia.md) |
+| Validar el registro por puntos anatómicos | Krasnova et al., MGRegBench | Evalúa alineación mediante landmarks. La referencia de identidad de lesión exige otra anotación. [Prepublicación](https://arxiv.org/abs/2512.17605v1) |
+| Validar métricas y reportar resultados | Metrics Reloaded, CLAIM y PRISMA | Metrics Reloaded ayuda a escoger la métrica por tarea. CLAIM guía el informe de IA en imágenes. PRISMA documenta el flujo de una revisión. [Metrics Reloaded](https://doi.org/10.1038/s41592-023-02151-z) · [CLAIM](https://doi.org/10.1148/ryai.240300) · [PRISMA](https://doi.org/10.1136/bmj.n71) |
+| Comparar segmentación y registro en TC | Efficient MedSAM2, MedSAM y métodos clásicos | Se estudiaron como opciones de delimitación y refinamiento POST. Revisar procedencia de pesos, prompts y referencia antes de comparar. [Índice técnico público HCC-TACE](https://github.com/dimitri-maciel/oncomorphe-lesion-tracker/blob/main/hcc-tace-lab/docs/research/README.md) |
+
+La tesis también recoge ensayos de lectura asistida y trabajos de riesgo con estudios previos. Esas publicaciones responden preguntas por examen o persona. En las [referencias numeradas](referencias-mastografia.md) y los [25 artículos recientes](articulos-recientes-mastografia.md) se distingue su papel contextual de la evidencia de localización por recuadro.
+
+Los siguientes experimentos dependen del acceso y de la pregunta. Para detección, una cohorte con partición independiente, referencias espaciales y negativos verificados. Para identidad temporal, MammoTracker vinculado a EMBED. Para identidad dentro de una ronda, BCDR-D01 si se verifica el vínculo de los contornos. Para medidas entre fechas, los pares con contorno en ambas rondas de CSAW-CC u otra fuente equivalente. [Información de acceso](../datos.md) · [Requisitos de identidad](../seguimiento.md).
