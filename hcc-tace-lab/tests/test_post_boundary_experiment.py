@@ -29,6 +29,19 @@ class BoundaryFieldTests(unittest.TestCase):
         self.logits = np.where(self.raw, 2, -2).astype(np.float32)
         self.info = {'inference_field_yx': [[1, 2], [7, 9]]}
 
+    def test_geometry_policy_is_optional_axis_invariant_and_never_clipped(self):
+        for spacing in ((2.5, .5, 1), (.5, 1, 2.5)):
+            controls = experiment.band_variants(spacing)
+            self.assertEqual([v['band_mm'] for v in controls], [1, 2, 3])
+            planned = experiment.band_variants(spacing, True)
+            self.assertEqual(planned[-1]['band_mm'], 2.5)
+            self.assertEqual([v['name'] for v in planned if v['primary']], ['refined-2mm'])
+        self.assertEqual(experiment.band_variants((.5, 1, 1), True)[-1]['band_mm'], 2)
+        self.assertEqual(experiment.band_variants((6, 1, 1), True)[-1]['band_mm'], 6)
+        for spacing in ((True, 1, 1), (0, 1, 1), (np.nan, 1, 1), ('2.5', 1, 1), (1, 1)):
+            with self.subTest(spacing=spacing), self.assertRaises(ValueError):
+                experiment.band_variants(spacing, True)
+
     def capture(self, **intermediates):
         return experiment.captured_field(self.native, self.valid, self.info,
             {'raw_mask': self.raw, 'logits': self.logits, **intermediates})
@@ -173,6 +186,48 @@ class BoundaryRunnerTests(unittest.TestCase):
             manifest = json.loads((folder / 'manifest.json').read_text())
             self.assertEqual(manifest['status'], 'failed')
             self.assertFalse(manifest['source_integrity_verified'])
+
+    def test_spacing_variant_has_separate_artifact_and_keeps_primary_fixed(self):
+        with TemporaryDirectory() as temporary, ExitStack() as stack:
+            args, sources, fixture, calls = self.run_setup(Path(temporary), stack)
+            args.include_spacing_band = True
+            self.assertEqual(experiment.execute(args, {}), 0)
+            self.assertEqual(calls, [1, 2, 3, 2.5])
+            experiment.segment_post_model.assert_called_once()
+            folder = next(args.output.iterdir())
+            manifest = json.loads((folder / 'manifest.json').read_text())
+            report = json.loads((folder / 'comparison.json').read_text())
+            self.assertEqual(manifest['primary_band_mm'], 2)
+            self.assertFalse(manifest['automatic_selection'])
+            geometry = report['predictions']['refined-spacing']
+            self.assertEqual(manifest['sensitivity_bands_mm'], [1, 2, 3, 2.5])
+            self.assertFalse(geometry['primary'])
+            self.assertEqual(geometry['band_mm'], 2.5)
+            self.assertEqual(geometry['axis_step_within_band_zyx'], [True, True, True])
+            self.assertEqual(report['predictions']['refined-2mm']['axis_step_within_band_zyx'], [False, True, True])
+            self.assertGreaterEqual(geometry['elapsed_seconds'], 0)
+            self.assertEqual(file_sha256(folder / 'refined-spacing.npz'),
+                             manifest['artifacts_sha256']['refined-spacing.npz'])
+
+    def test_unsupported_spacing_fails_only_that_variant_without_capping_radius(self):
+        with TemporaryDirectory() as temporary, ExitStack() as stack:
+            args, sources, fixture, calls = self.run_setup(Path(temporary), stack)
+            args.include_spacing_band = True
+            sources['provenance']['post']['spacing_zyx_mm'] = [6, .5, 1]
+            refine = experiment.refine_post_boundary.side_effect
+            def reject_large_band(*a, **kw):
+                if kw['band_mm'] > 5:
+                    raise ValueError('Boundary band must be between 1 and 5 mm.')
+                return refine(*a, **kw)
+            experiment.refine_post_boundary.side_effect = reject_large_band
+            self.assertEqual(experiment.execute(args, {}), 1)
+            folder = next(args.output.iterdir())
+            manifest = json.loads((folder / 'manifest.json').read_text())
+            report = json.loads((folder / 'comparison.json').read_text())
+            self.assertEqual(manifest['failed'], ['refined-spacing'])
+            self.assertEqual(report['predictions']['refined-spacing']['band_mm'], 6)
+            self.assertFalse((folder / 'refined-spacing.npz').exists())
+            self.assertTrue((folder / 'refined-2mm.npz').exists())
 
     def test_one_band_limit_keeps_other_results_without_selecting_a_replacement(self):
         with TemporaryDirectory() as temporary, ExitStack() as stack:

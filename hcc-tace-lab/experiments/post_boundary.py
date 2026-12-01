@@ -34,6 +34,29 @@ SCOPE = ('Development sensitivity experiment without independent POST reference.
          'No anatomical accuracy or treatment-response assessment; no app annotation writes.')
 
 
+def band_variants(spacing, include_spacing_band=False):
+    """Plan previo a mirar HU/logits: controles fijos y radio físico por geometría.
+
+    max(2 mm, dz, dy, dx) admite considerar un paso por cualquier eje. Sigue
+    siendo una banda euclidiana escalar, no garantiza mover un extremo. Si
+    supera 5 mm, el refinador debe rechazarla; no se recorta ni remuestrea.
+    """
+    values = np.asarray(spacing, dtype=object)
+    if (values.shape != (3,) or any(isinstance(v, (bool, np.bool_))
+            or not isinstance(v, (int, float, np.integer, np.floating)) for v in values)):
+        raise ValueError('Band planning requires numeric spacing in z, y, x order.')
+    values = values.astype(float)
+    if not np.isfinite(values).all() or np.any(values <= 0):
+        raise ValueError('Band planning requires positive finite spacing.')
+    variants = [{'name': f'refined-{band}mm', 'band_mm': band,
+                 'policy': 'fixed_mm', 'primary': band == PRIMARY_BAND_MM}
+                for band in BANDS_MM]
+    if include_spacing_band:
+        variants.append({'name': 'refined-spacing', 'band_mm': float(max(PRIMARY_BAND_MM, *values)),
+                         'policy': 'max_2mm_voxel_spacing', 'primary': False})
+    return variants
+
+
 def captured_field(native_mask, valid, diagnostics, intermediates):
     """Comprueba offsets ZYX y el signo de los logits, incluido el corte ancla.
 
@@ -155,6 +178,10 @@ def execute(args, selection):
         manifest['localization'] = location
         write_json(folder / 'manifest.json', manifest)
         spacing = np.asarray(provenance['post']['spacing_zyx_mm'], dtype=float)
+        variants = band_variants(spacing, getattr(args, 'include_spacing_band', False))
+        manifest['band_variants'] = variants
+        manifest['sensitivity_bands_mm'] = [variant['band_mm'] for variant in variants]
+        manifest['band_planning_uses'] = 'POST spacing only; no HU, logits, PRE volume or reference mask.'
         checkpoint = model_path(args.data)
         intermediates = {}
         print(f'Running one POST inference for {args.case}', file=sys.stderr, flush=True)
@@ -172,9 +199,10 @@ def execute(args, selection):
         outputs = {'raw': raw}
         reports = {'raw': {'status': 'experimental_unreviewed', 'metrics': descriptors(
             raw, raw, sources['post_valid'], spacing, location, field)}}
-        for band in BANDS_MM:
-            print(f'Refining boundary: {band} mm', file=sys.stderr, flush=True)
-            name = f'refined-{band}mm'
+        for variant in variants:
+            band, name = variant['band_mm'], variant['name']
+            print(f'Refining boundary: {name}, {band} mm', file=sys.stderr, flush=True)
+            variant_started = time.perf_counter()
             try:
                 refined, diagnostics = refine_post_boundary(
                     sources['post_hu'][field], raw_field.copy(), logits.copy(), spacing,
@@ -182,12 +210,15 @@ def execute(args, selection):
                 native = native_prediction(refined, field, sources['post_valid'])
                 metrics = descriptors(native, raw, sources['post_valid'], spacing, location, field)
                 checks = application_checks(metrics, diagnostics, field, raw.shape)
-                reports[name] = {'status': 'experimental_unreviewed', 'band_mm': band,
-                                 'primary': band == PRIMARY_BAND_MM, 'diagnostics': diagnostics,
+                reports[name] = {'status': 'experimental_unreviewed', **variant,
+                                 'axis_step_within_band_zyx': [bool(step <= band) for step in spacing],
+                                 'elapsed_seconds': time.perf_counter() - variant_started,
+                                 'diagnostics': diagnostics,
                                  'metrics': metrics, 'application_checks': checks}
                 outputs[name] = native
             except ValueError as error:
-                reports[name] = {'status': 'failed', 'band_mm': band, 'primary': band == PRIMARY_BAND_MM,
+                reports[name] = {'status': 'failed', **variant,
+                                 'elapsed_seconds': time.perf_counter() - variant_started,
                                  'error_type': type(error).__name__, 'error': str(error)}
         verify_unchanged(sources)
         verify_model(checkpoint)
@@ -235,6 +266,8 @@ def main():
     parser.add_argument('--data', type=Path, default=Path('/data'))
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--case', required=True)
+    parser.add_argument('--include-spacing-band', action='store_true',
+                        help='Also compare max(2 mm, dz, dy, dx); never selects or changes the app default.')
     parser.add_argument('--manifest', type=Path)
     for name in ('pre-series-uid', 'post-series-uid', 'pre-acquisition', 'post-acquisition'):
         parser.add_argument('--' + name)

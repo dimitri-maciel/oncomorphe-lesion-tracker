@@ -239,7 +239,7 @@ class Lab:
                 'method': {'name': 'boundary_graph_cut', 'version': '1.0.0', 'resampling': False,
                            'uses_post_image': False, 'intensity_units': 'HU',
                            'implementation_sha256': {name: file_sha256(Path(__file__).with_name(name))
-                                                     for name in ('refinement.py', 'volume.py')}},
+                                                     for name in ('refinement.py', 'graph_cut.py', 'volume.py')}},
                 'software': {name: importlib.metadata.version(name) for name in ('numpy', 'scipy', 'pydicom')},
                 'warnings': warnings, 'elapsed_seconds': round(time.perf_counter()-started, 4),
                 'scope': 'Unreviewed PRE boundary refinement. Not a clinical reference or treatment-response measurement.',
@@ -474,7 +474,7 @@ class Lab:
                     'software': {name: importlib.metadata.version(name) for name in
                                  ('numpy', 'scipy', 'pydicom', 'SimpleITK', 'torch', 'torchvision', 'MedSAM2', 'hydra-core')},
                     'implementation_sha256': {name: file_sha256(Path(__file__).with_name(name))
-                                              for name in ('registration.py', 'post_automatic.py', 'post_model.py', 'post_boundary.py', 'refinement.py', 'inference_field.py', 'model_assets.py', 'volume.py')},
+                                              for name in ('registration.py', 'post_automatic.py', 'post_model.py', 'post_boundary.py', 'refinement.py', 'graph_cut.py', 'inference_field.py', 'model_assets.py', 'volume.py')},
                     'elapsed_seconds': round(time.perf_counter() - started, 4),
                 }
                 raise
@@ -518,7 +518,7 @@ class Lab:
                            'uses_pre_mask': 'localization_only', 'mask_intensities': 'native_POST_HU',
                            'padding_excluded': True,
                            'implementation_sha256': {name: file_sha256(Path(__file__).with_name(name))
-                                                     for name in ('registration.py', 'post_automatic.py', 'post_model.py', 'post_boundary.py', 'refinement.py', 'inference_field.py', 'model_assets.py', 'volume.py')}},
+                                                     for name in ('registration.py', 'post_automatic.py', 'post_model.py', 'post_boundary.py', 'refinement.py', 'graph_cut.py', 'inference_field.py', 'model_assets.py', 'volume.py')}},
                 'source': {'collection': COLLECTION, 'dataset_doi': DOI,
                            'study_uid': row['StudyInstanceUID'], 'frame_of_reference_uid': first.frame,
                            'stack_identity': stack_identity(stack), 'axis_order': 'z,y,x',

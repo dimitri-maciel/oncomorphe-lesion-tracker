@@ -15,16 +15,17 @@ Los seis vecinos comparten una cara, cuya área es V/s_eje. Los HU solamente
 modulan esas aristas; no se ajusta un histograma ni se exige homogeneidad del
 objeto. La sigmoide del logit no está calibrada para HCC ni para TACE.
 
-La energía se minimiza con el motor entero acotado de refinement.py. Una
+La energía se minimiza con el motor entero acotado de graph_cut.py. Una
 energía menor significa coherencia con este modelo de costos, no mayor
 exactitud anatómica. Una localización equivocada puede seguir equivocada.
 """
 import numpy as np
 from scipy import ndimage
 
-from .refinement import (
+from .graph_cut import (
     BASE_CAPACITY_SCALE, MAX_BAND_NODES, MAX_ROI_VOXELS, MAX_TOTAL_CAPACITY,
-    MAX_VOLUME_VOXELS, _energy, _finish, _solve_cut, _validate,
+    MAX_VOLUME_VOXELS, energy, finish_refinement, grid_terms, solve_cut,
+    validate_boundary_inputs,
 )
 
 
@@ -61,9 +62,6 @@ def _boundary_region(initial, spacing, band):
 
 def _terms(hu, logits, initial, active, valid, spacing):
     """Pliega vecinos fijos en costos unary; no usa capacidades infinitas."""
-    count = int(active.sum())
-    ids = np.full(hu.shape, -1, dtype=np.int32)
-    ids[active] = np.arange(count, dtype=np.int32)
     voxel_volume = float(np.prod(spacing))
     scores = logits[active].astype(np.float64)
     with np.errstate(over='ignore'):
@@ -71,31 +69,8 @@ def _terms(hu, logits, initial, active, valid, spacing):
         foreground = np.logaddexp(0., -scores)*voxel_volume
     if not np.isfinite(background).all() or not np.isfinite(foreground).all():
         raise ValueError('POST logit costs exceed the supported numeric range.')
-    first, second, weights = [], [], []
-    for axis in range(3):
-        low = tuple(slice(None, -1) if a == axis else slice(None) for a in range(3))
-        high = tuple(slice(1, None) if a == axis else slice(None) for a in range(3))
-        used = ((ids[low] >= 0) | (ids[high] >= 0)) & valid[low] & valid[high]
-        a, b = ids[low][used], ids[high][used]
-        # HU finitos extremadamente alejados pueden saturar delta²; su
-        # afinidad límite es cero, sin NaN ni dependencia del dtype de entrada.
-        with np.errstate(over='ignore'):
-            delta = hu[low][used].astype(np.float64)-hu[high][used].astype(np.float64)
-            weight = (SMOOTHNESS_MM*voxel_volume/spacing[axis]
-                      * np.exp(-.5*(delta/EDGE_SIGMA_HU)**2))
-        both = (a >= 0) & (b >= 0)
-        first.append(a[both]); second.append(b[both]); weights.append(weight[both])
-        for variable, fixed, fixed_labels in ((a, b, initial[high][used]),
-                                              (b, a, initial[low][used])):
-            one = (variable >= 0) & (fixed < 0)
-            np.add.at(background, variable[one & fixed_labels], weight[one & fixed_labels])
-            np.add.at(foreground, variable[one & ~fixed_labels], weight[one & ~fixed_labels])
-    # Restar un costo común por nodo no cambia el óptimo y reduce el rango
-    # entero. energy_before/after excluyen esa misma constante, documentada.
-    common = np.minimum(background, foreground)
-    background -= common
-    foreground -= common
-    return background, foreground, np.concatenate(first), np.concatenate(second), np.concatenate(weights)
+    return grid_terms(hu, initial, active, valid, spacing, background, foreground,
+                      smoothness_mm=SMOOTHNESS_MM, edge_sigma_hu=EDGE_SIGMA_HU)
 
 
 def refine_post_boundary(post_hu, initial_mask, logits, spacing_zyx, band_mm=2.0, *, valid_mask=None):
@@ -119,7 +94,8 @@ def refine_post_boundary(post_hu, initial_mask, logits, spacing_zyx, band_mm=2.0
     conserva el original. Distancias de cambios son a la clase opuesta en el
     original, no error respecto de una referencia anatómica independiente.
     """
-    spacing, band, _ = _validate(post_hu, initial_mask, spacing_zyx, band_mm, valid_mask)
+    spacing, band, _ = validate_boundary_inputs(post_hu, initial_mask, spacing_zyx, band_mm, valid_mask,
+                                                  max_volume_voxels=MAX_VOLUME_VOXELS)
     if initial_mask.all():
         raise ValueError('Initial POST mask must contain both foreground and background in the inferred field.')
     _validate_logits(logits, initial_mask, valid_mask)
@@ -164,19 +140,19 @@ def refine_post_boundary(post_hu, initial_mask, logits, spacing_zyx, band_mm=2.0
     }
     candidate = initial_mask.copy()
     if not count:
-        return _finish(initial_mask, candidate, diagnostics, 'unchanged', 'empty_band')
+        return finish_refinement(initial_mask, candidate, diagnostics, 'unchanged', 'empty_band')
     terms = _terms(hu, scores, initial, active, valid, spacing)
-    labels, graph_info = _solve_cut(*terms)
-    before, after = _energy(initial[active], terms), _energy(labels, terms)
+    labels, graph_info = solve_cut(*terms)
+    before, after = energy(initial[active], terms), energy(labels, terms)
     diagnostics.update(graph_info, energy_before=before, energy_after=after)
     tolerance = ENERGY_TOLERANCE*max(1.0, abs(before))
     if after > before+tolerance:
         diagnostics['warnings'].append('Quantized optimization increased floating-point energy. Initial mask preserved.')
-        return _finish(initial_mask, candidate, diagnostics, 'unchanged', 'quantization_guard')
+        return finish_refinement(initial_mask, candidate, diagnostics, 'unchanged', 'quantization_guard')
     if not np.any(labels != initial[active]):
-        return _finish(initial_mask, candidate, diagnostics, 'unchanged', 'initial_is_optimal')
+        return finish_refinement(initial_mask, candidate, diagnostics, 'unchanged', 'initial_is_optimal')
     if before-after <= tolerance:
-        return _finish(initial_mask, candidate, diagnostics, 'unchanged', 'insufficient_energy_decrease')
+        return finish_refinement(initial_mask, candidate, diagnostics, 'unchanged', 'insufficient_energy_decrease')
     candidate[box][active] = labels
     added = candidate[box] & ~initial
     removed = initial & ~candidate[box]
@@ -184,4 +160,4 @@ def refine_post_boundary(post_hu, initial_mask, logits, spacing_zyx, band_mm=2.0
         'added_max': float(outside[added].max()) if added.any() else 0.0,
         'removed_max': float(inside[removed].max()) if removed.any() else 0.0,
     }
-    return _finish(initial_mask, candidate, diagnostics, 'refined', 'minimum_cut')
+    return finish_refinement(initial_mask, candidate, diagnostics, 'refined', 'minimum_cut')

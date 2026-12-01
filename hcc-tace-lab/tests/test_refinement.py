@@ -6,7 +6,8 @@ from unittest.mock import patch
 import numpy as np
 from scipy import ndimage
 
-from hcclab.refinement import _solve_cut, refine_boundary
+from hcclab.graph_cut import solve_cut
+from hcclab.refinement import refine_boundary
 
 
 class RefinementTests(unittest.TestCase):
@@ -103,12 +104,12 @@ class RefinementTests(unittest.TestCase):
         first, second, weights = np.array([0, 1], np.int32), np.array([1, 2], np.int32), np.array([3., 1.])
         def energy(labels):
             return np.where(labels, foreground, background).sum()+weights[labels[first] != labels[second]].sum()
-        labels, info = _solve_cut(background, foreground, first, second, weights)
+        labels, info = solve_cut(background, foreground, first, second, weights)
         brute_force = min(energy(np.array(values, dtype=bool)) for values in product((False, True), repeat=3))
         self.assertEqual(energy(labels), brute_force)
         np.testing.assert_array_equal(labels, [True, True, False])
         self.assertEqual(info['flow_integer'], 256)
-        large_labels, large_info = _solve_cut(background*1e12, foreground*1e12, first, second, weights*1e12)
+        large_labels, large_info = solve_cut(background*1e12, foreground*1e12, first, second, weights*1e12)
         np.testing.assert_array_equal(large_labels, labels)
         self.assertLess(large_info['capacity_scale'], 1)
         self.assertLessEqual(large_info['total_capacity'], 1_000_000_000)
