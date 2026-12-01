@@ -49,6 +49,31 @@ Cada carpeta nueva contiene `raw.npz`, `refined-1mm.npz`, `refined-2mm.npz` y `r
 
 `application_checks` indica si una variante activaría un rechazo espacial de la app, incluido contexto insuficiente cuando la banda alcanza un límite XY artificial. No es validación anatómica. Las energías antes/después solo se comparan **dentro de una misma banda**, porque nodos y constantes cambian entre bandas. Los logits no son probabilidades clínicas calibradas y el cambio raw–refinada no es error frente a una referencia. Para aislar este cambio se comparan raw y refinada de **la misma ejecución**, no con un conteo histórico cuyo registro fue recalculado.
 
+### Banda según el espaciado POST
+
+Añade `--include-spacing-band` al comando anterior para conservar también
+`refined-spacing.npz`. Su radio escalar se fija **antes de mirar los resultados**:
+`max(2 mm, dz, dy, dx)`. Con espaciado ZYX `[2.5, 0.78125, 0.78125]` mm,
+compara 2.5 mm frente a los controles de 1/2/3 mm. Se usa distancia euclidiana
+en milímetros; no es una dilatación rectangular ni una garantía de corregir
+un extremo. La regla no depende del volumen PRE, HU ni logits.
+
+Cada variante parte de copias de los mismos logits y máscara cruda. El
+manifiesto conserva la regla y el radio; la comparación añade tiempo de
+refinamiento y si un paso de cada eje cabe en la banda. Si el radio supera
+5 mm o los límites de memoria/grafo, esa variante falla explícitamente: no se
+recorta el radio ni se selecciona otra salida. Los controles siguen disponibles
+y la banda principal continúa siendo 2 mm. No se modifica la app ni su almacén
+de candidatas. El exterior del campo de inferencia sigue sin evaluar.
+
+Las pruebas con contorno sintético conocido comprueban que, con `dz=2.5 mm`,
+la banda de 2.5 mm puede retirar una sobreextensión terminal débil cuyo centro
+queda fijo con 2 mm. Es una propiedad geométrica del algoritmo, no evidencia
+de mayor precisión en pacientes. La adopción requiere una referencia POST
+independiente; los cambios de volumen entre bandas no miden respuesta.
+La [comparación local de HCC_006 y HCC_002](../docs/research/graph-cut-spacing.md)
+conserva procedencia, resultados y la decisión de mantener 2 mm.
+
 El plotter opcional requiere las dependencias de lectura del proyecto y Matplotlib, fijado en `requirements-figures.txt`, en un entorno de figuras separado de la app. Con ese entorno ya preparado y rutas reales accesibles:
 
 ```bash

@@ -5,6 +5,7 @@
 | Colección | Papel en OncoMorphe | Referencia y disponibilidad |
 |---|---|---|
 | Chipre v2 | Desarrollo seriado, comparación histórica, prueba técnica de seguimiento | 100 pacientes, dos rondas y CC/MLO ipsilaterales. Anotaciones de color cotejadas con DICOM. [Zenodo](https://doi.org/10.5281/zenodo.11446259) |
+| INbreast | Evaluación externa de localización con detectores congelados | Distribución pública v1: 410 DICOM; 339 imágenes de 99 pacientes con referencia elegible, 113 regiones Mass. No se ajustan parámetros con esta cohorte. [Artículo](https://doi.org/10.1016/j.acra.2011.09.014) · [Distribución](https://www.kaggle.com/datasets/ramanathansp20/inbreast-dataset) · [Auditoría y protocolo](../hcc-tace-lab/docs/research/independent-validation-inbreast.md) |
 | Mammo-MX | Piloto de lectura DICOM externa y presentación | Metadatos y subconjunto BI-RADS 0. El piloto carece de referencia espacial verificada para masas. [Zenodo](https://doi.org/10.5281/zenodo.17740027) |
 | MEXBreast | Extensión posible a microcalcificaciones | Otro tipo de hallazgo, con protocolo propio. [Artículo](https://doi.org/10.1016/j.dib.2025.111587) |
 | CBIS-DDSM | Transferencia, búsqueda de casos difíciles, calibración y comparaciones por vista | Máscaras convertidas en recuadros solo con geometría compatible. [TCIA](https://www.cancerimagingarchive.net/collection/cbis-ddsm/) |

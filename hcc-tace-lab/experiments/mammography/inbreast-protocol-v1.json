@@ -1,0 +1,49 @@
+{
+  "created_at_utc": "2026-12-01T01:28:41.744374+00:00",
+  "task": "External frozen localization validation",
+  "cohort": "INbreast Release 1.0, complete public distribution v1, expected 410 images",
+  "source": "https://www.kaggle.com/datasets/ramanathansp20/inbreast-dataset",
+  "source_paper": "10.1016/j.acra.2011.09.014",
+  "model_training_source_documented_by_publisher": "KETEM, private Turkey dataset; exact training membership not publicly auditable",
+  "comparison_development_source": "Cyprus v2",
+  "prior_project_INbreast_performance_found": false,
+  "selection": "All original images with native geometry and valid expert XML; no selection by detector output",
+  "targets": "Expert XML ROIs named Mass; normalized native bounding rectangles, no resampling or reference warping",
+  "primary_iou": 0.5,
+  "secondary_ious": [
+    0.25,
+    0.65,
+    0.75
+  ],
+  "matching": "Frozen existing score-ordered one-to-one IoU policy",
+  "threshold_fitting": false,
+  "max_proposals_per_image": 5,
+  "digital_eye_threshold": 0.23208586871623993,
+  "checkpoint_sha256": "4d4ff958accc0c165a51cd6a5fd39962cefb05dca15c7302e81d790d60cfe758",
+  "onnx_sha256": "0edd033ea3053a5510367c83a1729a43bfe4e7649bdec23efae29e5763c11d0a",
+  "onnx_verified_now": true,
+  "code_sha256": {
+    "analysis.py": "b2c4a52ec8871475c3b35fecab134dd113fb7f05ffe990b8689bfde2d04bd557",
+    "benchmark.py": "9aef573f18b3741197a732f2d8225e0f6d24dea73281e1b34ec1f6dfd20443f8",
+    "catalog.py": "c4dead809f7771d3313b2a4a553f629b99c459dffa1a06dde32416133e6d49bf",
+    "cc_refinement.py": "187d1f2f0e81c5d0884fe1fcc5cda1a187028d0fb113d62000915cdafe5e58f1",
+    "datasets.py": "87c9827c5a5735f4ac2fe3ac84ad5be549b10da2ab43a888f136d121564a7a22",
+    "digital_eye.py": "5f908bf838ec5fd9f8f8ec017b21828e188e8093ec076fc5bd36747e532bc662",
+    "neural_inference.py": "e71cf254af12419aa2ae22f597bb6b19af0582713644458f5df1ff407e7219f4",
+    "neural_input.py": "5892fb4dfb9611cabb39b890994790f63f41edfcc0d64b86159831973a9faa65",
+    "neural_model.py": "813b7e0a62e6172cbf53363d4711d6450e47f2f7830a30f862380de89473b932",
+    "pixels.py": "9663cdabf1e19cc80b9d8c718d7f7985ec6389e3b5004af89fe278b636b99e2a",
+    "quality_tree.py": "f385151b4f8f9c93e030b606f06b2d05415eca9a42d812c2f897094175694921",
+    "references.py": "6c5c1dbb45255581ef138f2f9f1d2cdb5a917dae51fdb241e817e629d6b28e69",
+    "server.py": "d17270f6b1b59a4a66c5a5a93c9f35dda41c57c2e4e59d166b5a80577868dc0e",
+    "__init__.py": "799e675cb67b6e7c35247d4d8c6219f14f853c2d2ffa6955f402427b4bc13873"
+  },
+  "pre_inference_audit": [
+    "Archive CRC, source version and file SHA256",
+    "SOP/source-byte and display-pixel duplicate checks against Cyprus",
+    "Expert XML image dimensions and coordinates, missing annotations explicit",
+    "Patient/study grouping must be demonstrated from the source, not inferred from image row number"
+  ],
+  "uncertainty": "2000 paired patient resamples, seed 721407, only if patient grouping is verified; otherwise report the weaker grouping and limitation",
+  "no_automatic_actions": "No refitting, no threshold calibration, no automatic deployment to other sources, no longitudinal identity or diagnosis validation claim"
+}

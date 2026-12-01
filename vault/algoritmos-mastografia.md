@@ -16,6 +16,23 @@ El catálogo identifica modalidad, paciente local, lado, proyección y ronda. El
 | Rescate anclado y filtros externos | Conservan detecciones protegidas y admiten propuestas adicionales mediante puntuación, geometría o contexto | Experimentos en CBIS-DDSM, MIAS y CDD-CESM. Registrar método, umbral, cohorte y vistas al citar resultados |
 | Emparejador longitudinal | Usa distancia del centro en el tejido, correlación de parches normalizados, mejor candidato mutuo y margen frente al segundo | Búsqueda de una correspondencia candidata con opción de abstenerse |
 
+La [comparación local del modelo original de Digital Eye](../hcc-tace-lab/docs/research/digital-eye-comparison.md)
+lo adoptó como predeterminado de investigación para Chipre cuando sus
+artefactos están verificados. Localizó 92/228 regiones compatibles frente
+a 39/228 del contraste clásico a IoU ≥ 0,50, con 237 frente a 1 425 marcas
+sin coincidencia. Son cifras de la colección completa de desarrollo y un
+protocolo distinto de la partición histórica de 20 pacientes. La ganancia
+no acredita identidad entre fechas ni validación clínica independiente.
+
+La [evaluación externa congelada en INbreast](../hcc-tace-lab/docs/research/independent-validation-inbreast.md)
+localizó 93/113 regiones Mass con Digital Eye y 12/113 con contraste, a
+IoU ≥ 0,50, en 339 imágenes elegibles de 99 pacientes. Hubo 135 frente
+a 1 619 propuestas sin coincidencia. Digital Eye ganó 86 referencias y
+perdió cinco; la diferencia de fracción localizada fue de 71,68 puntos
+porcentuales (IC del 95 % por paciente: 60,26 a 82,72). No se ajustaron
+parámetros con esta cohorte. Las exclusiones de referencia y el alcance
+de independencia están documentados; no es una validación diagnóstica.
+
 ONNX es el formato de ejecución tanto de la CNN local como del YOLO de Digital Eye. Para comparar métodos usar sus nombres completos y el mismo conjunto de imágenes.
 
 ## Qué se probó para recuperar omisiones

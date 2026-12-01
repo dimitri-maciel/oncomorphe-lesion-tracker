@@ -275,7 +275,7 @@ async function openStudy() {
     $("citation").href = study.citation;
     $("citation").hidden = false;
     $("detector-control").hidden = Object.keys(availableDetectors).length < 2;
-    $("detector").value = modelChoice || "classical";
+    $("detector").value = modelChoice || study.default_detector || "classical";
     options($("view"), Object.keys(study.views).map(view => [viewLabel(view), view]));
     if (preferredView && study.views[preferredView]) $("view").value = preferredView;
     preferredView = null;

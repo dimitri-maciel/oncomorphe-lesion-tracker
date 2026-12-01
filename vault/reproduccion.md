@@ -39,9 +39,16 @@ Las dependencias publicadas del visor están en [requirements-mammography.txt](.
 
 ## Trabajo siguiente por pregunta
 
+La primera evaluación externa con ambos detectores congelados ya se
+ejecutó en [INbreast](../hcc-tace-lab/docs/research/independent-validation-inbreast.md):
+339 imágenes de 99 pacientes, 113 regiones Mass, 93 aciertos de Digital
+Eye frente a 12 del contraste a IoU ≥ 0,50. Se congelaron las exclusiones
+antes de inferir y no se reajustó el umbral. La mejora se limita al
+protocolo y las referencias elegibles de esta fuente.
+
 | Prioridad | Punto de partida | Criterio de cierre |
 |---|---|---|
-| Validación de detección independiente | Comparador operativo y candidata congelados. Revisar una cohorte con referencias y separación por paciente | Comparación pareada a una tasa fijada de marcas, con aciertos ganados y perdidos |
+| Ampliar validación externa de detección | INbreast evaluada con ambos métodos congelados. Revisar omisiones y otra fuente reservada | Confirmar generalización y presupuesto de marcas sin reutilizar como prueba virgen datos ya revisados |
 | Identidad entre fechas | MammoTracker con el catálogo de imágenes EMBED | Unión por imagen acreditada, fecha y lateralidad, pares elegibles por paciente; prueba del emparejador y del flujo automático |
 | Identidad dentro de una ronda | BCDR-D01 si se dispone de los contornos y catálogo de una misma edición | Par de contornos CC/MLO de la misma lesión y estudio acreditado |
 | Dimensiones proyectadas | Subconjunto con contornos fechados de CSAW-CC o equivalente | Identidad, coordenadas y espaciado verificados en ambas fechas, error de medida y abstención documentados |

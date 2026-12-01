@@ -10,7 +10,7 @@ from urllib.parse import parse_qs, urlsplit
 from pydicom.errors import InvalidDicomError
 
 from .analysis import METHOD, match, prepare, propose
-from .catalog import Catalog
+from .catalog import Catalog, CYPRUS
 from . import cc_refinement,digital_eye
 from .neural_inference import detector, neural_proposals
 from .neural_input import METHOD as NEURAL_METHOD
@@ -45,7 +45,7 @@ def reference(path, fingerprint_key, spacing, rows, columns, jpeg, jpeg_key):
                        display_pixels(path))
 
 
-def analyze(views, neural=None, digital=None, refined=None):
+def analyze(views, neural=None, digital=None, refined=None, decoded_pixels=None):
     method = cc_refinement.METHOD if refined else digital_eye.METHOD if digital else NEURAL_METHOD if neural else METHOD
     result = {"method": method, "current": [], "prior": [],
               "comparison": {"status": "no_prior", "pairs": []}}
@@ -60,15 +60,18 @@ def analyze(views, neural=None, digital=None, refined=None):
         return result
 
     def find(frame):
+        # A paired benchmark decodes each source once for all detectors.
+        if decoded_pixels is None and refined is None and digital is None and neural is None:
+            return findings(*frame_key(frame))
+        pixels = (decoded_pixels[frame["path"]] if decoded_pixels is not None
+                  else display_pixels(frame["path"]))
         if refined is not None:
-            pixels = display_pixels(frame["path"])
             return prepare(pixels), cc_refinement.proposals(pixels, frame, refined)
         if digital is not None:
-            pixels = display_pixels(frame["path"])
             return prepare(pixels), digital_eye.proposals(pixels, frame, digital)
         if neural is None:
-            return findings(*frame_key(frame))
-        pixels = display_pixels(frame["path"])
+            work = prepare(pixels)
+            return work, list(propose(work, frame))
         return prepare(pixels), neural_proposals(pixels, frame, neural)
 
     current, result["current"] = find(views["current"])
@@ -76,6 +79,14 @@ def analyze(views, neural=None, digital=None, refined=None):
         prior, result["prior"] = find(views["prior"])
         result["comparison"] = match(current, prior, result["current"], result["prior"])
     return result
+
+
+def default_detector(catalog, case_id):
+    """The measured research default applies to Cyprus; other sources keep baseline."""
+    case = catalog.cases[case_id]
+    if case["source"] == CYPRUS and digital_eye.detector(catalog.root) is not None:
+        return "digital_eye"
+    return "classical"
 
 
 def handler(catalog):
@@ -127,10 +138,12 @@ def handler(catalog):
             if path == "/api/cases":
                 return self.send_json(200, catalog.overview())
             if match_case := re.fullmatch(CASE, path):
-                return self.send_json(200, catalog.describe(match_case[1]))
+                description = catalog.describe(match_case[1])
+                description["default_detector"] = default_detector(catalog, match_case[1])
+                return self.send_json(200, description)
             if route := re.fullmatch(CASE + VIEW + r"/analyze", path):
                 case, view = route.groups()
-                selected = query.get("detector", ["classical"])[0]
+                selected = query["detector"][0] if "detector" in query else default_detector(catalog, case)
                 neural = detector(catalog.root) if selected == "neural" else None
                 digital = digital_eye.detector(catalog.root) if selected == "digital_eye" else None
                 refined = cc_refinement.detector(catalog.root) if selected == "digital_eye_refined" else None

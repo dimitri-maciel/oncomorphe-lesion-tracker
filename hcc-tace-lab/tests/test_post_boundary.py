@@ -7,6 +7,7 @@ import numpy as np
 from scipy import ndimage
 
 from hcclab.post_boundary import refine_post_boundary
+from experiments.post_boundary import band_variants
 
 
 class PostBoundaryTests(unittest.TestCase):
@@ -85,6 +86,32 @@ class PostBoundaryTests(unittest.TestCase):
         thick, _ = refine_post_boundary(hu, initial, logits, (2, 2, 2))
         self.assertFalse(thick[3, 3, 3])
 
+    def test_spacing_band_can_remove_weak_terminal_plane_without_changing_default(self):
+        # Verdad sintética: el primer plano de la máscara es una sobreextensión.
+        initial = np.zeros((9, 17, 17), dtype=bool)
+        initial[2:7, 3:14, 3:14] = True
+        truth = initial.copy(); truth[2] = False
+        hu = np.zeros(initial.shape)
+        logits = np.where(initial, 8., -8.)
+        logits[2, 3:14, 3:14] = .001
+        spacing = (2.5, .8, .8)
+        default, _ = refine_post_boundary(hu, initial, logits, spacing)
+        fixed, fixed_info = refine_post_boundary(hu, initial, logits, spacing, 2)
+        np.testing.assert_array_equal(default, fixed)
+        self.assertTrue(fixed[2, 8, 8])  # Centro a 2.5 mm: fuera de banda fija.
+        band = band_variants(spacing, True)[-1]['band_mm']
+        result, info = refine_post_boundary(hu, initial, logits, spacing, band)
+        np.testing.assert_array_equal(result, truth)
+        self.assertEqual(info['changed_voxel_distances_mm']['removed_max'], 2.5)
+        self.assertLess(info['energy_after'], info['energy_before'])
+        # Las energías de las dos bandas no se comparan entre sí.
+        self.assertEqual(fixed_info['parameters']['band_mm'], 2)
+        order = (2, 0, 1)
+        permuted_spacing = tuple(spacing[i] for i in order)
+        rotated, _ = refine_post_boundary(hu.transpose(order), initial.transpose(order),
+            logits.transpose(order), permuted_spacing, band_variants(permuted_spacing, True)[-1]['band_mm'])
+        np.testing.assert_array_equal(rotated, result.transpose(order))
+
     def test_strong_logits_preserve_irregular_shape_despite_uniform_hu(self):
         hu = np.full_like(self.hu, 50.)
         logits = np.where(self.initial, 50., -50.)
@@ -127,7 +154,7 @@ class PostBoundaryTests(unittest.TestCase):
         # Un solver simulado que ignora los costos no debe alterar la fuente.
         def bad_solver(background, foreground, first, second, weights):
             return np.ones(len(background), dtype=bool), {'capacity_scale': 256.}
-        with patch('hcclab.post_boundary._solve_cut', side_effect=bad_solver):
+        with patch('hcclab.post_boundary.solve_cut', side_effect=bad_solver):
             result, info = self.run_refinement()
         np.testing.assert_array_equal(result, self.initial)
         self.assertEqual(info['reason'], 'quantization_guard')

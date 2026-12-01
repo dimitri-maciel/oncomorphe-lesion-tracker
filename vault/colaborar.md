@@ -29,6 +29,12 @@ En [localhost:8771](http://127.0.0.1:8771/), selecciona **Cohort**, **Case** y *
 
 El contraste clásico viene listo para usar. Las siguientes opciones aparecen cuando el servidor encuentra los archivos compatibles en `data/mammography/models/` o en la subcarpeta `models/` del directorio definido por `MAMMO_DATA_DIR`.
 
+En Chipre, Digital Eye es el predeterminado de investigación cuando está
+instalado y verificado. Se eligió tras la [comparación local documentada](../hcc-tace-lab/docs/research/digital-eye-comparison.md#resultado-local-del-30-de-noviembre-de-2026).
+El contraste sigue seleccionable y es el predeterminado para otras
+colecciones o cuando falta el modelo verificado. El resultado es de
+desarrollo; no reemplaza la evaluación clínica independiente.
+
 | Opción | Archivos requeridos |
 |---|---|
 | CNN local | `mass-center-cnn-v1.onnx` y `mass-center-cnn-v1.json` |
@@ -36,6 +42,11 @@ El contraste clásico viene listo para usar. Las siguientes opciones aparecen cu
 | Digital Eye + verificador CC | Los archivos de Digital Eye más `digital-eye-cc-refinement-v1.forest.json` y `digital-eye-cc-refinement-v1.json` |
 
 Los pesos, los manifiestos de los modelos y el entrenamiento son parte de los insumos de investigación. Usa copias autorizadas que correspondan a la configuración y huellas documentadas. [Métodos](algoritmos-mastografia.md) · [Artefactos y huellas](reproduccion.md).
+
+El repositorio incluye un [preparador local de Digital Eye](../hcc-tace-lab/docs/research/digital-eye-comparison.md#modelo-y-conversión).
+Verifica el checkpoint publicado antes de cargarlo y comprueba la equivalencia
+PyTorch/ONNX antes de publicar el modelo. Esta exportación local conserva su
+propio manifiesto y no sustituye el ONNX histórico requerido por el verificador CC.
 
 ### Verificar
 
@@ -45,6 +56,24 @@ docker compose exec -T mammography python -m hcclab.mammography.benchmark
 ```
 
 El comando `benchmark` evalúa los datos de Chipre disponibles. Para reproducir las tablas de investigación se necesitan también los manifiestos de partición, las propuestas, los artefactos congelados y la configuración de cada informe.
+
+Con Digital Eye instalado, compara ambos detectores en una sola ejecución:
+
+```sh
+docker compose exec -T mammography python -m hcclab.mammography.benchmark --detector classical --detector digital_eye
+```
+
+Se usan las mismas imágenes y referencias, sin ajustar el umbral durante la
+evaluación. El informe registra CC/MLO por separado, referencias ganadas y
+perdidas, marcas sin coincidencia y tiempos. Consulta el
+[protocolo y sus límites](../hcc-tace-lab/docs/research/digital-eye-comparison.md).
+
+La [evaluación externa en INbreast](../hcc-tace-lab/docs/research/independent-validation-inbreast.md)
+usa una fuente pública distinta y los mismos detectores congelados. Incluye
+un preparador con huella de archivo fija y dos fases separadas de auditoría
+y evaluación. El informe detalla los comandos, las referencias ausentes,
+la geometría incompatible y la agrupación por paciente. INbreast se usa
+en el evaluador aislado; no se incorpora al catálogo del visor.
 
 ## Qué incluir en una propuesta
 
