@@ -9,10 +9,34 @@ from types import SimpleNamespace
 import numpy as np
 
 from hcclab.mammography import digital_eye
-from hcclab.mammography.server import analyze, handler
+from hcclab.mammography.catalog import CYPRUS, MEXICO
+from hcclab.mammography.server import analyze, handler, default_detector
 
 
 class DigitalEyeTests(unittest.TestCase):
+    def test_research_default_is_limited_to_verified_model_and_cyprus(self):
+        catalog = SimpleNamespace(root=Path("example"), cases={
+            "cyprus": {"source": CYPRUS}, "mexico": {"source": MEXICO}})
+        with patch.object(digital_eye, "detector", return_value=(object(), {})):
+            self.assertEqual(default_detector(catalog, "cyprus"), "digital_eye")
+            self.assertEqual(default_detector(catalog, "mexico"), "classical")
+        with patch.object(digital_eye, "detector", return_value=None):
+            self.assertEqual(default_detector(catalog, "cyprus"), "classical")
+
+    def test_api_default_and_explicit_classical_selection_are_consistent(self):
+        case = "a" * 16
+        catalog = SimpleNamespace(root=Path("example"), cases={case: {"source": CYPRUS, "views": {"L-CC": {}}}})
+        request = handler(catalog).__new__(handler(catalog))
+        loaded = (object(), {"method": digital_eye.METHOD})
+        with patch.object(request, "send_json"), \
+                patch.object(digital_eye, "detector", return_value=loaded), \
+                patch("hcclab.mammography.server.analyze", return_value={}) as inference:
+            request.route("/api/cases/" + case + "/L-CC/analyze", {})
+            self.assertIs(inference.call_args.args[0], catalog.cases[case]["views"]["L-CC"])
+            self.assertIs(inference.call_args.args[2], loaded)
+            request.route("/api/cases/" + case + "/L-CC/analyze", {"detector": ["classical"]})
+            self.assertIsNone(inference.call_args.args[2])
+
     def test_extended_pool_preserves_default_five(self):
         raw=np.zeros((1,6,8400),dtype=np.float32)
         for j in range(7):

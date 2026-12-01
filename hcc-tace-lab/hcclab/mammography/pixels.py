@@ -33,6 +33,11 @@ def source_header(path: Path):
 def display_pixels(path: Path):
     source_header(path)
     ds = dcmread(path)
+    return display_dataset(ds)
+
+
+def display_dataset(ds):
+    """Apply the same display transform after source-specific header validation."""
     raw = ds.pixel_array
     padding = np.zeros(raw.shape, dtype=bool)
     if "PixelPaddingValue" in ds:

@@ -19,6 +19,17 @@ El comparador híbrido mantuvo 1/2 pares longitudinales compatibles con la regla
 
 ## Comparaciones externas de localización
 
+- **INbreast, 30 de noviembre de 2026.** Comparación del contraste clásico
+  y Digital Eye original, congelados sin ajuste con esta cohorte: 339 de
+  410 imágenes, 99 pacientes y 113 regiones Mass elegibles. A IoU ≥ 0,50,
+  Digital Eye localizó 93/113 (82,3 %) y el contraste 12/113 (10,6 %),
+  con 135 frente a 1 619 marcas sin coincidencia. Retuvo siete referencias,
+  ganó 86 y perdió cinco. Diferencia de 71,68 puntos porcentuales,
+  IC del 95 % por paciente de 60,26 a 82,72. Ambos completaron sin errores.
+  Esta prueba del modelo original no evalúa el híbrido de la comparación
+  histórica. Se excluyeron antes de inferir 67 imágenes sin XML, tres
+  contornos incompatibles y una proyección FB. [Fuente, protocolo y límites](../hcc-tace-lab/docs/research/independent-validation-inbreast.md).
+
 - **CDD-CESM.** El comparador congelado localizó **24/54** masas y dejó **52** marcas sin coincidencia en **193 vistas MLO** de baja energía (169 pacientes). Las dos reglas evaluadas después conservaron esas 24. Una dejó 53 marcas y la otra 52. Es una adquisición de baja energía en un protocolo con contraste. [Colección y procedencia](https://www.cancerimagingarchive.net/collection/cdd-cesm/).
 - **CBIS-DDSM.** Comparación de transferencia, filtros, rescate y retorno a los casos difíciles. Las vistas de repetición ya habían orientado la auditoría. Una regla contextual pasó de 60/127 a 61/127 masas y de 103 a 96 marcas en 168 vistas de repetición. [Colección y referencia](https://www.cancerimagingarchive.net/collection/cbis-ddsm/).
 - **TOMPEI-CMMD y MIAS.** Pruebas de generalización bajo otra adquisición y fuentes de referencia. El suplemento conserva sus protocolos y los informes distinguen ajuste, comparación externa y auditoría posterior. [TOMPEI-CMMD](https://doi.org/10.7937/WEZW-BH22) · [MIAS v1.21](https://doi.org/10.17863/CAM.105113).
